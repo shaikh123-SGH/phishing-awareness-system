@@ -1,8 +1,18 @@
 """MySQL connection helpers. Every query uses parameter binding (no string
 concatenation) which protects the application from SQL injection."""
+import os
+
 import pymysql
 from pymysql.cursors import DictCursor
 from flask import current_app, g
+
+# TiDB Cloud secure connection ke liye CA certificate ka path.
+# Ye file project ke root mein certs/tidb-ca.pem par hai.
+CA_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "certs",
+    "tidb-ca.pem",
+)
 
 
 def get_connection():
@@ -18,6 +28,7 @@ def get_connection():
             charset="utf8mb4",
             cursorclass=DictCursor,
             autocommit=False,
+            ssl={"ca": CA_PATH},
         )
     return g.db_conn
 
